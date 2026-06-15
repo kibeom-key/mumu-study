@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUMU STUDY</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#0d1117] text-white h-screen overflow-hidden select-none">
+
+  <!-- ══════════════ MOBILE BLOCK ══════════════ -->
+  <div id="screen-mobile" style="display:none" class="h-screen flex flex-col items-center justify-center gap-6 dot-bg px-8 text-center">
+    <img src="logo.png" class="w-14 h-14 rounded-full object-cover">
+    <h1 class="text-lg font-bold tracking-[0.3em] text-indigo-300" data-channel-name>MUMU STUDY</h1>
+    <div class="w-10 h-0.5 bg-emerald-400 mx-auto"></div>
+    <p class="text-2xl font-bold text-white" data-i18n="mobileTitle"></p>
+    <p class="text-gray-400 text-sm leading-relaxed max-w-xs break-words" data-i18n="mobileDesc"></p>
+    <span class="text-xs text-indigo-400/70 font-medium tracking-wide" data-i18n="mobileHint"></span>
+  </div>
+
+  <!-- ══════════════ INTRO ══════════════ -->
+  <div id="screen-intro" class="h-screen flex flex-col dot-bg relative">
+
+    <nav class="flex items-center justify-between px-6 py-4 border-b border-white/5 shrink-0">
+      <div class="flex items-center gap-2">
+        <img src="logo.png" class="w-5 h-5 rounded-full object-cover">
+        <span class="font-bold tracking-wider text-sm" data-channel-name>MUMU STUDY</span>
+      </div>
+    </nav>
+
+    <div class="flex-1 flex flex-col items-center justify-center gap-7 px-8 py-6">
+
+      <div class="text-center">
+        <img src="logo.png" class="w-14 h-14 rounded-full object-cover mx-auto mb-4">
+        <h1 class="text-lg font-bold tracking-[0.3em] text-indigo-300 mb-3" data-channel-name>MUMU STUDY</h1>
+        <div class="w-10 h-0.5 bg-emerald-400 mx-auto mb-6"></div>
+        <h2 class="text-3xl font-bold text-white leading-snug mb-5" data-i18n-html="privacyTitle">
+          걱정 마세요.
+        </h2>
+        <p class="text-gray-400 text-sm leading-relaxed max-w-md mx-auto break-keep" data-i18n-html="privacyDesc">
+          본 사이트의 AI 감시는 외부 서버로 그 어떤 영상도 송출하지 않으며, 오직 당신의 브라우저 안에서만 독립적으로 연산(Local AI)됩니다.
+        </p>
+        <p class="mt-3 text-xs text-indigo-400/80 font-medium tracking-wide" data-i18n="aiUsageDesc">
+          AI는 자리이탈 및 핸드폰 사용 감지에만 사용됩니다.
+        </p>
+      </div>
+
+      <div class="flex flex-col items-center gap-3">
+        <div class="btn-glossy-wrap">
+          <button id="btn-init" onclick="initAndGo()"
+            class="relative z-10 px-12 py-3.5 bg-[#1e293b] text-slate-200 font-bold rounded-full text-base tracking-widest
+                   hover:bg-[#273548] active:scale-95 transition-all duration-150 shadow-2xl
+                   disabled:opacity-50 disabled:pointer-events-none"
+            data-i18n="btnStartApp">
+            안전하게 시작하기
+          </button>
+        </div>
+        <p id="loading-steps" class="text-xs text-indigo-300/70 tracking-wide animate-pulse" style="display:none">
+          AI 모델 불러오는 중...
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap justify-center">
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400 text-xs font-medium">
+          <span class="w-1.5 h-1.5 rounded-sm bg-emerald-400"></span>
+          Server-less Engine
+        </span>
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 text-xs font-medium">
+          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944z" clip-rule="evenodd"/></svg>
+          100% On-Device AI
+        </span>
+        <span class="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-600/30 bg-gray-700/20 text-gray-400 text-xs font-medium">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+          No Video Saved
+        </span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 max-w-2xl w-full">
+        <div class="bg-[#161f2e] rounded-xl p-5 border border-white/5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <h3 class="font-semibold text-sm text-white" data-i18n="techTitle1">브라우저 연산 방식</h3>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed" data-i18n="techDesc1">
+            TensorFlow.js를 통해 당신의 CPU/GPU 자원만을 사용합니다. 네트워크 탭을 확인해 보세요. 외부로 나가는 영상 패킷은 0입니다.
+          </p>
+        </div>
+        <div class="bg-[#161f2e] rounded-xl p-5 border border-white/5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 4-4M4 7c0-2.21 3.582 4 8 4s8-1.79-4-4"/>
+            </svg>
+            <h3 class="font-semibold text-sm text-white" data-i18n="techTitle2">휘발성 아키텍처</h3>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed" data-i18n="techDesc2">
+            세션이 끝나거나 페이지를 벗어나면, 웹캠이 인식한 모든 정보가 즉시 사라집니다. 웹캠 영상은 저장되지 않습니다.
+          </p>
+        </div>
+        <div class="bg-[#161f2e] rounded-xl p-5 border border-white/5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"/>
+            </svg>
+            <h3 class="font-semibold text-sm text-white" data-i18n="techTitle3">로컬 저장 항목</h3>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed" data-i18n="techDesc3">
+            공부시간 관련 정보만 이 기기에 저장됩니다. 영구 저장을 보장하지는 않습니다.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="text-center py-3.5 text-gray-700 text-xs border-t border-white/5 shrink-0">
+      © 2026 <span data-channel-name>MUMU STUDY</span>. Open-source &amp; Browser-based.
+    </div>
+
+    <div class="absolute bottom-16 right-6 flex flex-col items-end gap-2 backup-float">
+      <span id="import-error" class="text-rose-400 text-xs text-right hidden"></span>
+      <input type="file" id="import-file-input" accept=".json" class="hidden"
+        onchange="importData(this.files[0])">
+      <button onclick="var i=document.getElementById('import-file-input');i.value='';i.click()"
+        class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white/50 hover:text-white/80 text-xs font-medium px-4 py-2.5 rounded-full backdrop-blur-sm shadow-lg transition-all"
+        data-i18n="importBtn">기록 불러오기</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ CAM ERROR MODAL ══════════════ -->
+  <div id="cam-error-modal" style="display:none"
+       class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+    <div class="bg-[#0d1117] border border-white/10 rounded-2xl px-8 py-8 max-w-sm w-full mx-4 text-center shadow-2xl">
+      <div class="w-10 h-10 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.069A1 1 0 0121 8.82v6.36a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h10a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z" />
+          <line x1="3" y1="3" x2="21" y2="21" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p id="cam-error-title" class="text-white font-bold text-base mb-3"></p>
+      <p id="cam-error-body" class="text-gray-400 text-sm leading-relaxed mb-6"></p>
+      <button onclick="hideCamErrorModal(); initAndGo();"
+        class="px-8 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:scale-95 transition-all duration-150
+               text-white font-semibold rounded-full text-sm tracking-wide"
+        id="cam-error-retry"></button>
+    </div>
+  </div>
+
+  <!-- ══════════════ STUDYING ══════════════ -->
+  <div id="screen-study" class="h-screen flex flex-col overflow-hidden" style="display:none">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-6 py-3 border-b border-white/5 shrink-0">
+      <div>
+        <div class="text-sm font-semibold text-white tracking-wide" data-channel-name>MUMU STUDY</div>
+        <div class="text-xs text-gray-500">AI Focus Monitor</div>
+      </div>
+    </div>
+    <div class="flex flex-1 min-h-0 overflow-hidden px-3">
+
+      <!-- Left Sidebar (27%) -->
+      <div class="flex flex-col gap-4 p-4 border-r border-white/5 shrink-0" style="width:27%">
+
+        <!-- Focus Strata -->
+        <div class="bg-[#161f2e] rounded-xl p-4 border border-white/5 shrink-0">
+          <div class="mb-0.5">
+            <span class="text-xs font-semibold text-gray-400 tracking-wider uppercase">Focus Strata</span>
+          </div>
+          <div class="text-xs text-indigo-400 font-medium mb-2" id="strata-label">진행률 0%</div>
+
+          <div id="strata-bars" class="flex flex-col gap-0.5 mb-3"></div>
+
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs text-gray-600 uppercase tracking-wider mb-0.5" data-i18n="todayAccum">오늘 누적</div>
+              <div class="mono text-sm text-white font-medium" id="strata-today">0h 0m</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-gray-600 uppercase tracking-wider mb-0.5">Erosions</div>
+              <div class="mono text-2xl font-semibold text-red-400" id="erosion-count">0</div>
+            </div>
+          </div>
+
+          <!-- TOTAL 섹션 -->
+          <div class="mt-3 border-t-2 border-dashed border-white/15"></div>
+          <div class="mt-3">
+            <div class="text-xs font-semibold text-gray-400 tracking-wider uppercase mb-2" data-i18n="totalSection">TOTAL</div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xl" id="strata-grade-emoji">—</span>
+                <div>
+                  <div class="text-xs font-bold tracking-widest" id="strata-grade-tier"></div>
+                  <div class="text-xs text-gray-500" id="strata-grade-pct"></div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-gray-600 uppercase tracking-wider mb-0.5" data-i18n="totalAccum">전체 누적</div>
+                <div class="mono text-sm text-white font-medium" id="strata-total">0h 0m</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Monitoring -->
+        <div class="bg-[#161f2e] rounded-xl border border-white/5 flex flex-col shrink-0 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-white/5 shrink-0">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-gray-400 tracking-wider uppercase">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              AI Monitoring
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="live-dot" class="w-1.5 h-1.5 rounded-full bg-gray-600"></span>
+            </div>
+          </div>
+
+          <div class="relative bg-gray-950 overflow-hidden aspect-video">
+            <video id="webcam-video" autoplay muted playsinline
+              style="position:absolute;width:0;height:0;opacity:0"></video>
+            <canvas id="webcam-canvas" class="absolute inset-0 w-full h-full"></canvas>
+            <div id="cam-overlay" class="absolute inset-0 flex items-center justify-center z-10 bg-gray-950">
+              <p id="cam-msg" class="text-gray-600 text-xs text-center leading-relaxed" data-i18n-html="cameraIdleHtml">
+                집중 시작 후<br>활성화됩니다
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-4 py-2.5 border-t border-white/5 shrink-0">
+            <span class="text-xs text-gray-600" data-i18n="camDetectHint"></span>
+            <span id="status-badge"
+              class="mono text-xs px-2.5 py-1 rounded-full bg-gray-800 text-gray-500">
+              Standby
+            </span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Main -->
+      <div class="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden pr-3">
+
+        <!-- Timer card -->
+        <div id="timer-card" class="bg-[#161f2e] mx-4 mt-4 rounded-xl px-6 py-4 border border-white/5 shrink-0 relative">
+          <div id="goal-selector" class="absolute top-3 left-4 flex items-center gap-1.5">
+            <button class="goal-btn bg-indigo-600 text-white px-3 py-0.5 rounded-full text-xs font-medium transition-all duration-150" data-seconds="3600">1h</button>
+            <button class="goal-btn bg-white/10 text-gray-400 hover:bg-white/20 px-3 py-0.5 rounded-full text-xs font-medium transition-all duration-150" data-seconds="7200">2h</button>
+            <button class="goal-btn bg-white/10 text-gray-400 hover:bg-white/20 px-3 py-0.5 rounded-full text-xs font-medium transition-all duration-150" data-seconds="10800">3h</button>
+          </div>
+          <div class="text-xs text-gray-600 tracking-[0.3em] uppercase text-center mb-1">Focus Timer</div>
+          <div class="mono text-6xl tabular-nums tracking-wider text-center" id="timer-display">
+            01:00:00
+          </div>
+          <div id="break-timer-row" class="text-center mt-1" style="display:none">
+            <span class="mono text-sm text-rose-400 tracking-wider animate-pulse" id="break-timer-display">00:00:00</span>
+          </div>
+          <div id="break-cards" class="absolute bottom-3 right-4 flex items-center gap-1.5" style="display:none"></div>
+          <div class="flex items-center justify-center gap-3 mt-4" style="min-height:2.5rem">
+            <button id="btn-start" onclick="startSession()"
+              class="px-8 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95
+                     rounded-lg text-sm font-medium tracking-wide transition-all duration-150"
+              data-i18n="btnSessionStart">
+              집중 시작
+            </button>
+          </div>
+        </div>
+
+        <!-- YouTube iframe / quote -->
+        <div class="mx-4 mt-4 rounded-xl overflow-hidden flex-1 min-h-0 bg-black border border-white/5">
+          <div id="study-quote-panel" class="w-full h-full flex items-center justify-center p-8">
+            <p class="text-white/40 text-base text-center italic leading-relaxed tracking-wide" data-i18n="studyQuote"></p>
+          </div>
+          <iframe id="yt-player" class="w-full h-full hidden" frameborder="0"
+            allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <!-- Playlist switcher -->
+        <div class="mx-4 my-4 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs text-gray-600 uppercase tracking-wider">Focus Playlists</div>
+            <a id="attribution-link" href="#" target="_blank" rel="noopener"
+              class="text-xs text-gray-700 hover:text-gray-400 transition-colors">
+              Powered by <span data-channel-name>MUMU STUDY</span> ↗
+            </a>
+          </div>
+          <div id="playlist-switcher" class="flex gap-3 overflow-x-auto pb-1"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ RESULT overlay ══════════════ -->
+  <div id="screen-result"
+    class="absolute inset-0 backdrop-blur-sm items-center justify-center z-50"
+    style="display:none">
+    <div id="screen-result-inner">
+
+      <!-- ── CARD (html2canvas capture target) ── -->
+      <div id="result-card">
+        <div id="rc-outer" class="rc-outer">
+          <div id="rc-frame" class="rc-frame">
+            <div class="rc-inner">
+
+              <!-- Header -->
+              <div class="rc-header">
+                <div>
+                  <div class="rc-brand" data-channel-name>MUMU STUDY</div>
+                  <div id="rc-grade" class="rc-grade">S</div>
+                  <div id="rc-grade-name" class="rc-grade-name">GOLD</div>
+                </div>
+                <div class="rc-header-right">
+                  <div id="rc-date" class="rc-date">2026·06·10</div>
+                  <div id="rc-time" class="rc-time">00:00 → 00:00</div>
+                </div>
+              </div>
+
+              <!-- Art: Data Ring -->
+              <div class="rc-art">
+                <div class="rc-ring-wrap">
+                  <canvas id="rc-ring-canvas" class="rc-ring-svg"></canvas>
+                  <div id="rc-center-symbol" class="rc-center-symbol"></div>
+                </div>
+                <!-- Legend -->
+                <div class="rc-ring-legend">
+                  <div class="rc-legend-item">
+                    <div class="rc-legend-dot" style="background:rgba(var(--accent),.95)"></div>
+                    <div>
+                      <div class="rc-legend-label" data-i18n="statAchieve">달성률</div>
+                      <div id="rc-achieve-pct" class="rc-legend-val">0%</div>
+                    </div>
+                  </div>
+                  <div class="rc-legend-item">
+                    <div class="rc-legend-dot" style="background:rgba(var(--accent),.65)"></div>
+                    <div>
+                      <div class="rc-legend-label" data-i18n="statFocusScore">집중력</div>
+                      <div id="rc-focus-pct" class="rc-legend-val">0%</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats -->
+              <div class="rc-stats">
+                <div class="rc-stat-row">
+                  <span class="rc-stat-l" data-i18n="statGoal">목표</span>
+                  <span id="rc-goal" class="rc-stat-r">—</span>
+                </div>
+                <div class="rc-stat-row">
+                  <span id="rc-achieved-label" class="rc-stat-l">달성 0%</span>
+                  <span id="rc-achieved" class="rc-stat-r">—</span>
+                </div>
+                <hr class="rc-stat-divider">
+                <div class="rc-stat-row">
+                  <span class="rc-stat-l" data-i18n="statAway">자리이탈</span>
+                  <span id="rc-away" class="rc-stat-r">—</span>
+                </div>
+                <div class="rc-stat-row">
+                  <span class="rc-stat-l" data-i18n="statPhone">폰 사용</span>
+                  <span id="rc-phone" class="rc-stat-r">—</span>
+                </div>
+              </div>
+
+              <!-- Accumulated -->
+              <div class="rc-accum">
+                <div class="rc-accum-item">
+                  <div class="rc-accum-lbl" data-i18n="accumGrade">누적 등급</div>
+                  <div id="rc-accum-grade" class="rc-accum-val">—</div>
+                </div>
+                <div class="rc-accum-div"></div>
+                <div class="rc-accum-item">
+                  <div class="rc-accum-lbl" data-i18n="accumFocus">평균 집중</div>
+                  <div id="rc-accum-focus" class="rc-accum-val">—</div>
+                </div>
+                <div class="rc-accum-div"></div>
+                <div class="rc-accum-item">
+                  <div class="rc-accum-lbl" data-i18n="accumTotal">총 공부</div>
+                  <div id="rc-accum-total" class="rc-accum-val">—</div>
+                </div>
+              </div>
+
+              <!-- Footer -->
+              <div class="rc-footer">
+                <div id="rc-session-num" class="rc-session-num">SESSION #1</div>
+                <div id="rc-dots" class="rc-dots">●●●</div>
+                <div id="rc-rarity" class="rc-rarity">LEGENDARY</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div><!-- /#result-card -->
+
+      <!-- Buttons (NOT in download) -->
+      <div class="rc-btn-row">
+        <button class="rc-btn rc-btn-restart" onclick="resetToStudy()"
+          data-i18n="btnRestart">다시 시작</button>
+        <button class="rc-btn rc-btn-download" onclick="downloadCard()"
+          data-i18n="btnDownload">카드 저장</button>
+      </div>
+
+        <p class="text-center text-gray-500 text-xs mt-3 px-4" data-i18n="backupNudge">누적 기록은 브라우저 환경에 따라 사라질 수 있어요. 가끔 백업해두세요.</p>
+    </div><!-- /#screen-result-inner -->
+    <div class="absolute bottom-6 right-6 backup-float">
+      <button onclick="exportData()"
+        class="flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white/50 hover:text-white/80 text-xs font-medium px-4 py-2.5 rounded-full backdrop-blur-sm shadow-lg transition-all"
+        data-i18n="exportBtn">기록 백업</button>
+    </div>
+  </div><!-- /#screen-result -->
+
+  <script src="script.js"></script>
+</body>
+</html>
