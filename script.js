@@ -32,6 +32,8 @@
         techDesc2:      '세션이 끝나거나 페이지를 벗어나면, 웹캠이 인식한 모든 정보가 즉시 사라집니다. 웹캠 영상은 저장되지 않습니다.',
         techTitle3:     '로컬 저장 항목',
         techDesc3:      '브라우저 캐시 삭제, Safari 7일 미방문, 기기 교체 시 데이터가 삭제될 수 있습니다. 중요한 기록은 직접 백업하세요.',
+        techTitle4:     '익명 이용 통계',
+        techDesc4:      '서비스 안정성과 유입 경로 파악을 위해 최소한의 익명 통계만 전송됩니다. 웹캠 영상·개인 정보는 포함되지 않습니다.',
         importBtn:      '기록 불러오기',
         exportBtn:      '기록 백업',
         backupNudge:    '누적 기록은 브라우저 환경에 따라 사라질 수 있어요. 가끔 백업해두세요.',
@@ -90,6 +92,8 @@
         techDesc2:      'Once you leave or refresh, everything the webcam detected disappears instantly. Webcam footage is never saved.',
         techTitle3:     'What Gets Saved',
         techDesc3:      'Data may be lost when clearing browser cache, after 7 days without visiting on Safari, or when switching devices. Back up your records manually.',
+        techTitle4:     'Anonymous Analytics',
+        techDesc4:      'Minimal anonymous usage stats are sent to keep the service stable and understand traffic sources. No webcam footage or personal data included.',
         importBtn:      'Import Records',
         exportBtn:      'Backup Records',
         backupNudge:    'Accumulated records may be lost depending on your browser. Back up occasionally.',
@@ -148,6 +152,8 @@
         techDesc2:      'ページを離れるかリロードすると、ウェブカメラで検出したすべての情報が即座に消えます。ウェブカメラ映像は保存されません。',
         techTitle3:     '保存される情報',
         techDesc3:      'ブラウザのキャッシュ削除、Safariでの7日間未訪問、端末交換時にデータが削除される場合があります。大切な記録は手動でバックアップしてください。',
+        techTitle4:     '匿名の利用統計',
+        techDesc4:      'サービスの安定運用と流入経路把握のため、最小限の匿名統計のみが送信されます。カメラ映像・個人情報は含まれません。',
         importBtn:      '記録を読み込む',
         exportBtn:      '記録をバックアップ',
         backupNudge:    '累積記録はブラウザの環境によって消える場合があります。時々バックアップしてください。',
@@ -504,6 +510,8 @@
       document.getElementById('goal-selector').style.display = 'none';
       document.getElementById('timer-display').textContent = formatTime(goalSeconds);
 
+      if (typeof gtag !== 'undefined') gtag('event', 'study_session_start');
+
       startTimer();
       setupBreakCards();
 
@@ -530,6 +538,8 @@
       document.getElementById('timer-card').classList.remove('timer-alert');
       ytCommand('unMute');
       stopSiren();
+
+      if (typeof gtag !== 'undefined') gtag('event', 'study_session_end', { duration_seconds: elapsedSeconds, erosion_count: erosionCount });
 
       resetStartButton();
       clearBreakState();

@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MUMU STUDY</title>
   <link rel="icon" type="image/png" href="logo.png">
+  <!-- Google tag (gtag.js) — production only -->
+  <script>
+    if (location.hostname === 'kibeom-key.github.io') {
+      const s = document.createElement('script');
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-34Y1Y6RK4S';
+      s.async = true;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-34Y1Y6RK4S');
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.20.0/dist/tf.min.js"></script>
@@ -81,7 +94,7 @@
         </span>
       </div>
 
-      <div class="grid grid-cols-3 gap-4 max-w-2xl w-full">
+      <div class="grid grid-cols-4 gap-4 max-w-3xl w-full">
         <div class="bg-[#161f2e] rounded-xl p-5 border border-white/5">
           <div class="flex items-center gap-2 mb-2.5">
             <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -113,6 +126,17 @@
           </div>
           <p class="text-gray-400 text-xs leading-relaxed" data-i18n="techDesc3">
             공부시간 관련 정보만 이 기기에 저장됩니다. 영구 저장을 보장하지는 않습니다.
+          </p>
+        </div>
+        <div class="bg-[#161f2e] rounded-xl p-5 border border-white/5">
+          <div class="flex items-center gap-2 mb-2.5">
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+            <h3 class="font-semibold text-sm text-white" data-i18n="techTitle4">익명 이용 통계</h3>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed" data-i18n="techDesc4">
+            서비스 안정성과 유입 경로 파악을 위해 최소한의 익명 통계만 전송됩니다. 웹캠 영상·개인 정보는 포함되지 않습니다.
           </p>
         </div>
       </div>
